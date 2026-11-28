@@ -1,6 +1,6 @@
 import type { Session } from '@supabase/supabase-js'
 import { LogOut, UserRound } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import {
@@ -12,11 +12,11 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from '@/components/ui/drawer'
-import { isSupabaseConfigured, supabase } from '@/lib/supabase'
+import { signInDemo, signOut as authSignOut, useSession } from '@/lib/auth'
+import { isSupabaseConfigured } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 
-/** Demo accounts created by supabase/seed.sql (all share the same password). */
-const DEMO_PASSWORD = 'circula123'
+/** Demo accounts created by supabase/seed.sql. */
 const DEMO_USERS = [
   { email: 'lucas@demo.test', name: 'Lucas', role: 'Visitante da feira · faz o desafio' },
   { email: 'cida@demo.test', name: 'Cida', role: 'Expositora · Tranças da Cida' },
@@ -31,26 +31,18 @@ function displayName(session: Session | null): string | null {
 
 /**
  * Header chip + bottom sheet to switch between the demo users during the pitch.
- * Session handling lives here until a shared auth hook exists in src/hooks
- * (owned by the back-end); swap it then.
+ * Session state comes from the shared useSession hook (src/lib/auth.ts, back-end).
  */
 export default function DemoUserSwitcher() {
-  const [session, setSession] = useState<Session | null>(null)
+  const { session } = useSession()
   const [open, setOpen] = useState(false)
   const [pending, setPending] = useState<string | null>(null)
 
-  useEffect(() => {
-    if (!isSupabaseConfigured) return
-    supabase.auth.getSession().then(({ data }) => setSession(data.session))
-    const { data } = supabase.auth.onAuthStateChange((_event, next) => setSession(next))
-    return () => data.subscription.unsubscribe()
-  }, [])
-
   async function signInAs(email: string, name: string) {
     setPending(email)
-    const { error } = await supabase.auth.signInWithPassword({ email, password: DEMO_PASSWORD })
+    const result = await signInDemo(email)
     setPending(null)
-    if (error) {
+    if (!result.ok) {
       toast.error('Não foi possível entrar. Confira se o seed foi executado no Supabase.')
       return
     }
@@ -60,7 +52,7 @@ export default function DemoUserSwitcher() {
 
   async function signOut() {
     setPending('signout')
-    await supabase.auth.signOut()
+    await authSignOut()
     setPending(null)
     setOpen(false)
   }
