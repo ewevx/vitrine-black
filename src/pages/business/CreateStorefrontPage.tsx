@@ -68,6 +68,17 @@ export default function CreateStorefrontPage() {
     window.scrollTo({ top: 0 })
   }, [step])
 
+  /**
+   * Goes back to the record step with a clean slate. AudioRecorder remounts empty,
+   * so the previous recording must be dropped too; otherwise "Gerar minha vitrine"
+   * stays enabled and silently re-sends the old audio.
+   */
+  function backToRecord() {
+    setAudio(null)
+    setDraft(null)
+    setStep('record')
+  }
+
   async function generate(source: Blob | 'demo') {
     setError(null)
     setStep('generating')
@@ -80,7 +91,7 @@ export default function CreateStorefrontPage() {
       setStep('preview')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Não conseguimos montar sua vitrine agora. Tente de novo.')
-      setStep('record')
+      backToRecord()
     }
   }
 
@@ -171,7 +182,7 @@ export default function CreateStorefrontPage() {
           <Button size="lg" onClick={publish} disabled={saving}>
             {saving ? 'Publicando…' : 'Publicar vitrine'}
           </Button>
-          <Button variant="ghost" onClick={() => setStep('record')} disabled={saving}>
+          <Button variant="ghost" onClick={backToRecord} disabled={saving}>
             Gravar outro áudio
           </Button>
         </div>
