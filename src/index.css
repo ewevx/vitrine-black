@@ -31,6 +31,27 @@
   }
 }
 
+/* Printing from the owner dashboard: only the QR sign goes on paper. */
+@media print {
+  body {
+    background: #fff;
+  }
+  body > #root header,
+  body > #root nav,
+  [data-sonner-toaster] {
+    display: none !important;
+  }
+  main {
+    padding: 0 !important;
+    max-width: none !important;
+  }
+  .print-only {
+    display: flex !important;
+    justify-content: center;
+    padding-top: 2cm;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-stamp {
     animation: none;

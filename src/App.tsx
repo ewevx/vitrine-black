@@ -2,6 +2,8 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import AppLayout from './components/AppLayout'
 import DevStatusPage from './pages/DevStatusPage'
 import PlaceholderPage from './pages/PlaceholderPage'
+import CreateStorefrontPage from './pages/business/CreateStorefrontPage'
+import DashboardPage from './pages/business/DashboardPage'
 import BusinessPage from './pages/consumer/BusinessPage'
 import MapPage from './pages/consumer/MapPage'
 import MyChallengePage from './pages/consumer/MyChallengePage'
@@ -23,8 +25,8 @@ export default function App() {
           <Route path="/meu-desafio" element={<MyChallengePage />} />
 
           {/* Business owner */}
-          <Route path="/empreendedor/criar" element={<PlaceholderPage screen="Tela 4 · Criar vitrine por voz" phase={5} />} />
-          <Route path="/empreendedor/painel" element={<PlaceholderPage screen="Tela 5 · Painel do expositor" phase={6} />} />
+          <Route path="/empreendedor/criar" element={<CreateStorefrontPage />} />
+          <Route path="/empreendedor/painel" element={<DashboardPage />} />
 
           {/* Dev only: Supabase health check and component preview */}
           <Route path="/dev/status" element={<DevStatusPage />} />
