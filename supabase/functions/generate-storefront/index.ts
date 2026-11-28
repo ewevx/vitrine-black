@@ -72,9 +72,11 @@ Regras:
 - "opening_hours": curto, ex.: "Sáb e dom, 15h às 21h".
 - "category" deve ser exatamente uma das opções; se não der para saber, use "outros".`
 
-function toNullableString(value: unknown, maxLength?: number): string | null | undefined {
+/** Lenient string read: numbers become text, anything else unusable becomes null (never fails the draft). */
+function toNullableString(value: unknown, maxLength?: number): string | null {
   if (value === null || value === undefined) return null
-  if (typeof value !== 'string') return undefined
+  if (typeof value === 'number' && Number.isFinite(value)) value = String(value)
+  if (typeof value !== 'string') return null
   const trimmed = value.trim()
   if (!trimmed) return null
   return maxLength ? trimmed.slice(0, maxLength) : trimmed
@@ -92,52 +94,53 @@ function toPrice(value: unknown): number | null {
 }
 
 /** Keeps only plausible Brazilian numbers (DDD + 8/9 digits), dropping a leading 55. */
-function toWhatsapp(value: unknown): string | null | undefined {
+function toWhatsapp(value: unknown): string | null {
   const str = toNullableString(value)
-  if (str === undefined) return undefined
-  if (str === null) return null
+  if (!str) return null
   let digits = str.replace(/\D/g, '')
   if (digits.length >= 12 && digits.startsWith('55')) digits = digits.slice(2)
   return digits.length === 10 || digits.length === 11 ? digits : null
 }
 
-/** Validates the LLM output; returns null when it is not usable (caller retries once). */
+/** Maps free-form categories the LLM may invent to the allowed list. */
+function toCategory(value: unknown): Category {
+  const raw = toNullableString(value)
+  if (!raw) return 'outros'
+  const normalized = raw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  if ((CATEGORIES as readonly string[]).includes(normalized)) return normalized as Category
+  if (/comid|aliment|lanche|doce|bebida|cafe|culin|gastr/.test(normalized)) return 'comida'
+  if (/belez|cabel|tranc|cosmet|estet|maqui/.test(normalized)) return 'beleza'
+  if (/moda|roupa|vest|acessor|camis|bijou|artesan/.test(normalized)) return 'moda'
+  if (/servic|foto|consert/.test(normalized)) return 'servicos'
+  if (/cultur|livr|arte|music/.test(normalized)) return 'cultura'
+  return 'outros'
+}
+
+/**
+ * Normalizes the LLM output. Only a non-object answer is rejected (caller retries once);
+ * any odd field is coerced or set to null, so a valid transcript always yields a draft.
+ */
 function validateDraft(raw: unknown): StorefrontDraft | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
   const obj = raw as Record<string, unknown>
 
-  const name = toNullableString(obj.name, 80)
-  const description = toNullableString(obj.description, MAX_DESCRIPTION)
-  const opening_hours = toNullableString(obj.opening_hours, 120)
-  const whatsapp = toWhatsapp(obj.whatsapp)
-  if (name === undefined || description === undefined || opening_hours === undefined || whatsapp === undefined) {
-    return null
-  }
-
-  let category: Category | null = null
-  if (obj.category !== null && obj.category !== undefined) {
-    if (typeof obj.category !== 'string') return null
-    const normalized = obj.category
-      .trim()
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[̀-ͯ]/g, '')
-    if (!(CATEGORIES as readonly string[]).includes(normalized)) return null
-    category = normalized as Category
-  }
-
-  const rawServices = obj.services ?? []
-  if (!Array.isArray(rawServices)) return null
   const services: Service[] = []
+  const rawServices = Array.isArray(obj.services) ? obj.services : []
   for (const item of rawServices) {
-    if (!item || typeof item !== 'object') return null
+    if (!item || typeof item !== 'object') continue
     const s = item as Record<string, unknown>
     const serviceName = toNullableString(s.name, 80)
-    if (serviceName === undefined) return null
     if (serviceName) services.push({ name: serviceName, price: toPrice(s.price) })
   }
 
-  return { name, category, description, services: services.slice(0, 12), opening_hours, whatsapp }
+  return {
+    name: toNullableString(obj.name, 80),
+    category: toCategory(obj.category),
+    description: toNullableString(obj.description, MAX_DESCRIPTION),
+    services: services.slice(0, 12),
+    opening_hours: toNullableString(obj.opening_hours, 120),
+    whatsapp: toWhatsapp(obj.whatsapp),
+  }
 }
 
 async function transcribe(audio: File): Promise<string> {
@@ -233,7 +236,7 @@ Deno.serve(async (req) => {
     try {
       const draft = validateDraft(await askLlm(transcript, hint))
       if (draft) return json({ draft, transcript })
-      console.error('[generate-storefront] invalid draft on attempt', attempt)
+      console.error('[generate-storefront] invalid draft on attempt', attempt, 'transcript:', transcript.slice(0, 200))
     } catch (err) {
       console.error('[generate-storefront] llm attempt', attempt, err)
     }
