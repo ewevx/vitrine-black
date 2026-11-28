@@ -1,4 +1,4 @@
-import { Maximize } from 'lucide-react'
+import { ArrowLeft, Maximize } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
@@ -77,7 +77,19 @@ export default function NeighborhoodImpactPage() {
     <div className="flex min-h-dvh flex-col bg-ink text-white">
       {/* Top band */}
       <header className="flex flex-wrap items-center justify-between gap-3 border-b-4 border-gold bg-terra px-6 py-3 lg:px-12">
-        <p className="poster text-4xl lg:text-5xl">Circula</p>
+        <div className="flex items-center gap-4">
+          {/* Way back to the app; hidden in projector (full-screen) mode. */}
+          {!fullscreen && (
+            <Link
+              to="/"
+              aria-label="Voltar para o app"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center border-2 border-white hover:bg-white/15"
+            >
+              <ArrowLeft className="size-5" aria-hidden="true" />
+            </Link>
+          )}
+          <p className="poster text-4xl lg:text-5xl">Circula</p>
+        </div>
         <div className="flex items-center gap-4">
           <p className="label-caps flex items-center gap-2 text-base lg:text-lg">
             <span className="relative flex size-3">

@@ -3,6 +3,7 @@ import BusinessCard from '@/components/BusinessCard'
 import CategoryFilter from '@/components/CategoryFilter'
 import ChallengeBanner from '@/components/ChallengeBanner'
 import FairMap from '@/components/FairMap'
+import ImpactStrip from '@/components/ImpactStrip'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useBusinesses } from '@/hooks/useBusinesses'
 import { CATEGORY_LABELS, type Category } from '@/types'
@@ -15,7 +16,10 @@ export default function MapPage() {
   return (
     <div className="-mt-4 flex flex-col gap-5">
       <ChallengeBanner />
-      <FairMap businesses={businesses} />
+      <div>
+        <FairMap businesses={businesses} />
+        <ImpactStrip />
+      </div>
 
       <section aria-labelledby="list-title" className="flex flex-col gap-3">
         <h1 id="list-title" className="poster text-5xl">
