@@ -6,6 +6,7 @@ import BusinessPage from './pages/consumer/BusinessPage'
 import MapPage from './pages/consumer/MapPage'
 import MyChallengePage from './pages/consumer/MyChallengePage'
 import UiShowcasePage from './pages/dev/UiShowcasePage'
+import NeighborhoodImpactPage from './pages/public/NeighborhoodImpactPage'
 
 /**
  * App routes. Mobile screens share AppLayout (header + bottom nav);
@@ -33,7 +34,7 @@ export default function App() {
         </Route>
 
         {/* Public (projector) */}
-        <Route path="/impacto/:local" element={<PlaceholderPage screen="Tela 6 · Contador da feira" phase={4} />} />
+        <Route path="/impacto/:local" element={<NeighborhoodImpactPage />} />
       </Routes>
     </BrowserRouter>
   )
