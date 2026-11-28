@@ -11,6 +11,16 @@ export async function signInDemo(email: string): Promise<{ ok: true } | { ok: fa
   return error ? { ok: false, error: error.message } : { ok: true }
 }
 
+/**
+ * Signs in an anonymous visitor: a real, temporary Supabase user with no e-mail.
+ * Each person at the fair gets their own challenge (0 of 3), check-ins and cashback.
+ * Requires "Allow anonymous sign-ins" in Supabase Auth settings.
+ */
+export async function signInVisitor(): Promise<{ ok: true } | { ok: false; error: string }> {
+  const { error } = await supabase.auth.signInAnonymously()
+  return error ? { ok: false, error: error.message } : { ok: true }
+}
+
 /** Ends the current session. */
 export async function signOut(): Promise<void> {
   await supabase.auth.signOut()

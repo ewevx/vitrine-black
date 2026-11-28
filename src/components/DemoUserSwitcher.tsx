@@ -12,7 +12,7 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from '@/components/ui/drawer'
-import { signInDemo, signOut as authSignOut, useSession } from '@/lib/auth'
+import { signInDemo, signInVisitor, signOut as authSignOut, useSession } from '@/lib/auth'
 import { isSupabaseConfigured } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 
@@ -24,6 +24,7 @@ const DEMO_USERS = [
 ] as const
 
 function displayName(session: Session | null): string | null {
+  if (session?.user.is_anonymous) return 'Você'
   const email = session?.user.email
   if (!email) return null
   return DEMO_USERS.find((u) => u.email === email)?.name ?? email
@@ -47,6 +48,18 @@ export default function DemoUserSwitcher() {
       return
     }
     toast.success(`Você entrou como ${name}`)
+    setOpen(false)
+  }
+
+  async function enterAsVisitor() {
+    setPending('visitor')
+    const result = await signInVisitor()
+    setPending(null)
+    if (!result.ok) {
+      toast.error('Não foi possível entrar como visitante agora. Use o Lucas.')
+      return
+    }
+    toast.success('Pronto! Você começa o desafio do zero.')
     setOpen(false)
   }
 
@@ -78,6 +91,21 @@ export default function DemoUserSwitcher() {
                 : 'Falta configurar o .env com a URL e a chave do Supabase.'}
             </DrawerDescription>
           </DrawerHeader>
+
+          {isSupabaseConfigured && (
+            <div className="px-4 pb-2">
+              <Button
+                size="lg"
+                className="w-full"
+                onClick={enterAsVisitor}
+                disabled={pending !== null || Boolean(session?.user.is_anonymous)}
+              >
+                {pending === 'visitor' ? 'Entrando…' : 'Quero testar: entrar como visitante'}
+              </Button>
+              <p className="mt-1 text-sm">Sua própria conta temporária, sem e-mail e sem senha.</p>
+              <p className="label-caps mt-4 text-sm">Ou use um perfil da demonstração:</p>
+            </div>
+          )}
 
           {isSupabaseConfigured && (
             <ul className="flex flex-col gap-2 px-4">

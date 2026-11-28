@@ -133,7 +133,8 @@ export default function CheckinDrawer({ businessId, businessName, openFromQr = f
 
           {!session && (
             <p className="mx-4 border-2 border-ink bg-gold p-3 text-base">
-              Toque em <strong>Entrar</strong> no topo e escolha o Lucas para fazer check-in.
+              Toque em <strong>Entrar</strong> no topo e escolha <strong>entrar como visitante</strong> (ou o Lucas)
+              para fazer check-in.
             </p>
           )}
 
