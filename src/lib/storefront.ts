@@ -36,31 +36,49 @@ function fileExtension(blob: Blob, fallback: string): string {
 
 /**
  * Turns a voice recording into an editable storefront draft via the
- * generate-storefront Edge Function. In demo mode, any failure (offline,
- * timeout, Groq error) falls back to Cida's fixture so the demo never breaks.
- * Throws an Error with a pt-BR message otherwise.
+ * generate-storefront Edge Function.
+ *
+ * Demo mode falls back to Cida's fixture ONLY when the function cannot be
+ * reached (offline, timeout, relay error). An answer from the function itself
+ * (e.g. "could not understand the audio") is shown to the user instead:
+ * silently swapping it for the fixture made a second recording look like the first.
+ * `onFallback` lets the UI tell the user the fixture was used.
  */
-export async function generateStorefront(audio: Blob, businessHint?: string): Promise<StorefrontDraft> {
-  try {
-    const form = new FormData()
-    form.append('audio', audio, `vitrine.${fileExtension(audio, 'webm')}`)
-    if (businessHint) form.append('business_hint', businessHint)
+export async function generateStorefront(
+  audio: Blob,
+  businessHint?: string,
+  onFallback?: () => void,
+): Promise<StorefrontDraft> {
+  const form = new FormData()
+  form.append('audio', audio, `vitrine.${fileExtension(audio, 'webm')}`)
+  if (businessHint) form.append('business_hint', businessHint)
 
-    const { data, error } = await supabase.functions.invoke<{ draft: StorefrontDraft }>('generate-storefront', {
+  let data: { draft: StorefrontDraft } | null = null
+  let error: unknown = null
+  try {
+    const res = await supabase.functions.invoke<{ draft: StorefrontDraft }>('generate-storefront', {
       body: form,
       timeout: GENERATE_TIMEOUT_MS,
     })
-    if (error) throw new Error(await functionErrorMessage(error))
-    if (!data?.draft) throw new Error(GENERIC_GENERATE_ERROR)
-    return data.draft
+    data = res.data
+    error = res.error
   } catch (err) {
-    if (isDemoMode) {
-      console.warn('[circula] generate-storefront failed, using demo fixture', err)
-      await new Promise((resolve) => setTimeout(resolve, DEMO_GENERATION_DELAY_MS))
-      return demoStorefrontDraft()
-    }
-    throw err instanceof Error ? err : new Error(GENERIC_GENERATE_ERROR)
+    error = err
   }
+
+  // The function answered with an error: show its pt-BR message, never the fixture.
+  if (error instanceof FunctionsHttpError) throw new Error(await functionErrorMessage(error))
+
+  if (!error && data?.draft) return data.draft
+
+  // Network / timeout / relay failure: the only case where the demo fixture kicks in.
+  if (isDemoMode) {
+    console.warn('[circula] generate-storefront unreachable, using demo fixture', error)
+    await new Promise((resolve) => setTimeout(resolve, DEMO_GENERATION_DELAY_MS))
+    onFallback?.()
+    return demoStorefrontDraft()
+  }
+  throw new Error(GENERIC_GENERATE_ERROR)
 }
 
 /** Uploads up to 3 photos to photos/<user_id>/... and returns their public URLs. */

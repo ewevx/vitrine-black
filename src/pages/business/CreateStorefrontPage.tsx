@@ -86,7 +86,9 @@ export default function CreateStorefrontPage() {
       const next =
         source === 'demo'
           ? await new Promise<StorefrontDraft>((r) => setTimeout(() => r(demoStorefrontDraft()), DEMO_GENERATION_DELAY_MS))
-          : await generateStorefront(source)
+          : await generateStorefront(source, undefined, () =>
+              toast.info('Sem conexão com a IA: mostramos o exemplo da Cida.'),
+            )
       setDraft(next)
       setStep('preview')
     } catch (err) {
