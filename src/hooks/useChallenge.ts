@@ -1,54 +1,105 @@
-import { useCallback } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { supabase } from '../lib/supabase'
+import { useSession } from '../lib/auth'
+import { currentMonthStart, nextMonthStart } from '../lib/format'
 import type { Challenge, Checkin } from '../types'
 
-// TODO(sprint 4): replace fixed data with Supabase queries
-// (current month's challenge, the user's checkins, sum of wallet_entries).
-const FIXED_CHALLENGE: Challenge = {
-  id: 'c0000000-0000-4000-8000-000000000001',
-  title: '3 barracas, R$ 15 de cashback',
-  month: '2026-11-01',
-  required_distinct_businesses: 3,
-  cashback_brl: 15,
-  sponsor_name: 'Banco Raiz',
-}
-
-const FIXED_CHECKINS: Checkin[] = [
-  {
-    id: 'fixed-checkin-1',
-    user_id: '00000000-0000-4000-8000-000000000001',
-    business_id: 'b0000000-0000-4000-8000-000000000001',
-    amount_brl: 30,
-    checkin_date: '2026-11-21',
-    created_at: '2026-11-21T14:00:00.000Z',
-  },
-  {
-    id: 'fixed-checkin-2',
-    user_id: '00000000-0000-4000-8000-000000000001',
-    business_id: 'b0000000-0000-4000-8000-000000000002',
-    amount_brl: 20,
-    checkin_date: '2026-11-22',
-    created_at: '2026-11-22T15:30:00.000Z',
-  },
-]
-
-/** Current month's challenge and the signed-in user's progress. */
-export function useChallenge(): {
+interface ChallengeState {
   challenge: Challenge | null
   distinctCount: number
   walletTotal: number
   checkins: Checkin[]
+}
+
+const EMPTY: ChallengeState = { challenge: null, distinctCount: 0, walletTotal: 0, checkins: [] }
+
+/** Loads the month's challenge (public) and, when signed in, the user's progress. */
+async function loadChallengeState(userId: string | null): Promise<ChallengeState> {
+  const monthStart = currentMonthStart()
+  const monthEnd = nextMonthStart(monthStart)
+
+  const challengeRes = await supabase
+    .from('challenges')
+    .select('*')
+    .eq('month', monthStart)
+    // Same pick as the on_checkin_reward trigger.
+    .order('required_distinct_businesses')
+    .limit(1)
+    .maybeSingle()
+  if (challengeRes.error) throw challengeRes.error
+
+  const challenge: Challenge | null = challengeRes.data
+    ? {
+        ...(challengeRes.data as Challenge),
+        required_distinct_businesses: Number(challengeRes.data.required_distinct_businesses),
+        cashback_brl: Number(challengeRes.data.cashback_brl),
+      }
+    : null
+
+  if (!userId) return { ...EMPTY, challenge }
+
+  const [checkinsRes, walletRes] = await Promise.all([
+    supabase
+      .from('checkins')
+      .select('*')
+      // Owners can also read check-ins at their own stalls, so filter by user explicitly.
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false }),
+    supabase.from('wallet_entries').select('amount_brl').eq('user_id', userId),
+  ])
+  if (checkinsRes.error) throw checkinsRes.error
+  if (walletRes.error) throw walletRes.error
+
+  const checkins = (checkinsRes.data ?? []).map((c) => ({
+    ...(c as Checkin),
+    amount_brl: Number(c.amount_brl),
+  }))
+  const monthCheckins = checkins.filter((c) => c.checkin_date >= monthStart && c.checkin_date < monthEnd)
+  const distinctCount = new Set(monthCheckins.map((c) => c.business_id)).size
+  const walletTotal = (walletRes.data ?? []).reduce((sum, w) => sum + Number(w.amount_brl), 0)
+
+  return { challenge, distinctCount, walletTotal, checkins }
+}
+
+/**
+ * Current month's challenge and the signed-in user's progress.
+ * `checkins` is the user's full history (newest first); `distinctCount` counts only this month.
+ * Call `refresh()` after createCheckin to update the progress bar.
+ */
+export function useChallenge(): ChallengeState & {
   loading: boolean
   refresh: () => Promise<void>
 } {
-  // TODO(sprint 4): reload from Supabase.
-  const refresh = useCallback(async () => {}, [])
+  const { user, loading: sessionLoading } = useSession()
+  const userId = user?.id ?? null
 
-  return {
-    challenge: FIXED_CHALLENGE,
-    distinctCount: new Set(FIXED_CHECKINS.map((c) => c.business_id)).size,
-    walletTotal: 0,
-    checkins: FIXED_CHECKINS,
-    loading: false,
-    refresh,
-  }
+  const [state, setState] = useState<ChallengeState>(EMPTY)
+  const [loading, setLoading] = useState(true)
+  // Ignores responses from stale requests (e.g. user switched mid-load).
+  const requestId = useRef(0)
+
+  const refresh = useCallback(async () => {
+    const id = ++requestId.current
+    try {
+      const next = await loadChallengeState(userId)
+      if (id === requestId.current) setState(next)
+    } catch (err) {
+      console.error('[circula] useChallenge failed', err)
+    } finally {
+      if (id === requestId.current) setLoading(false)
+    }
+  }, [userId])
+
+  useEffect(() => {
+    if (sessionLoading) return
+    setLoading(true)
+    void refresh()
+    const ids = requestId
+    return () => {
+      // Invalidate in-flight requests on unmount or user change.
+      ids.current++
+    }
+  }, [refresh, sessionLoading])
+
+  return { ...state, loading: loading || sessionLoading, refresh }
 }
