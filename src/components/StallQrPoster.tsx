@@ -38,7 +38,7 @@ export default function StallQrPoster({ businessId, businessName, variant = 'car
       />
       <p className={cn('poster', full ? 'text-5xl' : 'text-2xl')}>{businessName}</p>
       <p className={cn('label-caps', full ? 'text-xl' : 'text-sm')}>
-        Aponte a câmera · Circula · Feira da Aurora
+        Aponte a câmera · Vitrine Black · Feira da Aurora
       </p>
     </div>
   )

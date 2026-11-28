@@ -9,7 +9,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: "border-ink bg-primary text-primary-foreground hover:bg-terra-dark",
-        // Circula: gold call-to-action (challenge / cashback).
+        // Vitrine Black: gold call-to-action (challenge / cashback).
         gold: "border-ink bg-gold text-ink hover:brightness-95",
         outline:
           "border-ink bg-white hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
@@ -21,7 +21,7 @@ const buttonVariants = cva(
           "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
         link: "text-primary underline-offset-4 hover:underline",
       },
-      // Circula: every touch target is >= 44px and text >= 16px (outdoor use, CLAUDE.md section 7).
+      // Vitrine Black: every touch target is >= 44px and text >= 16px (outdoor use, CLAUDE.md section 7).
       size: {
         default: "h-12 gap-2 px-5 [&_svg:not([class*='size-'])]:size-5",
         sm: "h-11 gap-1.5 px-4 [&_svg:not([class*='size-'])]:size-5",

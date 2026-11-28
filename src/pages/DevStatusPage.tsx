@@ -51,7 +51,7 @@ export default function DevStatusPage() {
   return (
     <div className="flex flex-col gap-5">
       <header className="rounded-2xl bg-terra p-5 text-white">
-        <h1 className="text-3xl font-extrabold">Circula</h1>
+        <h1 className="text-3xl font-extrabold">Vitrine Black</h1>
         <p className="mt-1">Fase 1 · verificação da base</p>
       </header>
 

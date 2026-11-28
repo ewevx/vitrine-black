@@ -2,7 +2,7 @@ import type * as React from "react"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
 import { CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Loader2Icon } from "lucide-react"
 
-// Circula is light-only (outdoor, high contrast), so the theme is fixed
+// Vitrine Black is light-only (outdoor, high contrast), so the theme is fixed
 // instead of reading next-themes like the shadcn default.
 const Toaster = ({ ...props }: ToasterProps) => {
   return (

@@ -77,7 +77,7 @@ export default function DashboardPage() {
 
         <section aria-label="Números do mês" className="flex flex-col gap-3">
           <div className="-mx-4 border-y-4 border-ink bg-forest px-4 py-4 text-white">
-            <p className="label-caps text-base text-gold">Recebido via Circula este mês</p>
+            <p className="label-caps text-base text-gold">Recebido via Vitrine Black este mês</p>
             <p className="poster text-6xl">{formatBRL(totalBrl).replace(',00', '')}</p>
           </div>
           <dl className="grid grid-cols-2 gap-3">

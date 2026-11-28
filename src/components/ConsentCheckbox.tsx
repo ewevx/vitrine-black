@@ -20,7 +20,7 @@ export default function ConsentCheckbox({ checked, onChange }: ConsentCheckboxPr
           className="mt-0.5 size-7 rounded-none border-2 border-ink data-checked:border-ink data-checked:bg-forest [&_svg]:size-5!"
         />
         <label htmlFor="lgpd-consent" className="cursor-pointer text-base leading-snug">
-          <strong>Autorizo</strong> o Circula a mostrar o selo <strong>Negócio Negro</strong> na minha barraca.
+          <strong>Autorizo</strong> a Vitrine Black a mostrar o selo <strong>Negócio Negro</strong> na minha barraca.
         </label>
       </div>
       <details className="ml-10 text-base">

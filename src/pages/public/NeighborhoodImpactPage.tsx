@@ -57,7 +57,7 @@ export default function NeighborhoodImpactPage() {
   if (loading && !impact) {
     return (
       <div className="flex min-h-dvh items-center justify-center bg-ink">
-        <p className="poster animate-pulse text-6xl text-gold">Circula</p>
+        <p className="poster animate-pulse text-6xl text-gold">Vitrine Black</p>
       </div>
     )
   }
@@ -88,7 +88,7 @@ export default function NeighborhoodImpactPage() {
               <ArrowLeft className="size-5" aria-hidden="true" />
             </Link>
           )}
-          <p className="poster text-4xl lg:text-5xl">Circula</p>
+          <p className="poster text-4xl lg:text-5xl">Vitrine Black</p>
         </div>
         <div className="flex items-center gap-4">
           <p className="label-caps flex items-center gap-2 text-base lg:text-lg">
@@ -193,7 +193,7 @@ export default function NeighborhoodImpactPage() {
       </main>
 
       <footer className="px-6 pb-4 text-sm text-white/70 lg:px-12">
-        Valores registrados por check-in no Circula. Cashback de demonstração, sem dinheiro real.
+        Valores registrados por check-in na Vitrine Black. Cashback de demonstração, sem dinheiro real.
       </footer>
     </div>
   )

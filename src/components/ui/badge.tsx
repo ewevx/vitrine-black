@@ -9,7 +9,7 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default: "bg-primary text-primary-foreground [a]:hover:bg-primary/80",
-        // Circula brand variants.
+        // Vitrine Black brand variants.
         gold: "bg-gold text-ink",
         forest: "bg-forest text-white",
         secondary:

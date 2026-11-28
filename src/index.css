@@ -4,7 +4,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Design tokens for Circula (see CLAUDE.md, section 7).
+/* Design tokens for Vitrine Black (see CLAUDE.md, section 7).
    Warm, high-contrast palette for outdoor use at Feira da Aurora. */
 @theme {
   --color-terra: #b5432a;
@@ -124,7 +124,7 @@ body {
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* shadcn/ui semantic tokens mapped to the Circula palette. */
+/* shadcn/ui semantic tokens mapped to the Vitrine Black palette. */
 :root {
   --background: #f6eee3;
   --foreground: #1d1410;

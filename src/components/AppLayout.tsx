@@ -13,7 +13,8 @@ export default function AppLayout() {
       <header className="sticky top-0 z-20 border-b-4 border-ink bg-terra text-white">
         <div className="mx-auto flex max-w-md items-end justify-between gap-3 px-4 pt-3 pb-2">
           <Link to="/" className="flex flex-col">
-            <span className="poster text-5xl">Circula</span>
+            {/* One line even on 360px phones, next to the Entrar button. */}
+            <span className="poster text-3xl whitespace-nowrap min-[400px]:text-4xl">Vitrine Black</span>
             <span className="label-caps text-sm text-gold">Feira da Aurora · Recife</span>
           </Link>
           <DemoUserSwitcher />

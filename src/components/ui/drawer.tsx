@@ -72,7 +72,7 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="drawer-header"
       className={cn(
-        // Circula: always left-aligned, like a printed sign.
+        // Vitrine Black: always left-aligned, like a printed sign.
         "flex flex-col gap-0.5 p-4 text-left",
         className
       )}
@@ -99,7 +99,7 @@ function DrawerTitle({
     <DrawerPrimitive.Title
       data-slot="drawer-title"
       className={cn(
-        // Circula: weight/size come from the "poster" utility passed by callers.
+        // Vitrine Black: weight/size come from the "poster" utility passed by callers.
         "font-heading text-foreground",
         className
       )}

@@ -72,7 +72,7 @@ export default function CheckinDrawer({ businessId, businessName, openFromQr = f
     } else if (id) {
       setScanMsg('Esse QR é de outra barraca. Abra a página dela para fazer check-in.')
     } else {
-      setScanMsg('QR não reconhecido. Use o QR do Circula colado na barraca.')
+      setScanMsg('QR não reconhecido. Use o QR da Vitrine Black colado na barraca.')
     }
   }
 
@@ -107,7 +107,7 @@ export default function CheckinDrawer({ businessId, businessName, openFromQr = f
   const title = !session ? 'Fazer check-in' : step === 'scan' ? 'Aponte para o QR' : 'Quanto você gastou?'
   const description =
     step === 'scan'
-      ? `Leia o QR do Circula na barraca ${businessName}.`
+      ? `Leia o QR da Vitrine Black na barraca ${businessName}.`
       : `Compra na barraca ${businessName}. Conta para o desafio e para o contador da feira.`
 
   return (
