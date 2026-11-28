@@ -49,7 +49,7 @@ export default function DevStatusPage() {
   }, [])
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-5 p-6">
+    <div className="flex flex-col gap-5">
       <header className="rounded-2xl bg-terra p-5 text-white">
         <h1 className="text-3xl font-extrabold">Circula</h1>
         <p className="mt-1">Fase 1 · verificação da base</p>
@@ -99,6 +99,6 @@ export default function DevStatusPage() {
       )}
 
       <footer className="text-sm opacity-70">Modo demo: {isDemoMode ? 'ligado' : 'desligado'}</footer>
-    </main>
+    </div>
   )
 }
