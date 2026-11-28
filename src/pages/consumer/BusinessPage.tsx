@@ -1,5 +1,6 @@
 import { ArrowLeft, Clock, MessageCircle, Star } from 'lucide-react'
-import { Link, useParams } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import CategoryIcon from '@/components/CategoryIcon'
 import CheckinDrawer from '@/components/CheckinDrawer'
 import PriceTag from '@/components/PriceTag'
@@ -21,6 +22,13 @@ function whatsappUrl(raw: string): string {
 export default function BusinessPage() {
   const { id = '' } = useParams()
   const { business, reviews, loading, error } = useBusiness(id)
+  const [searchParams, setSearchParams] = useSearchParams()
+  // Arrived through the stall's printed QR: open the check-in on the amount step.
+  // Captured once, then the param is dropped so a reload doesn't reopen it.
+  const [fromQr] = useState(() => searchParams.get('checkin') === '1')
+  useEffect(() => {
+    if (searchParams.has('checkin')) setSearchParams({}, { replace: true })
+  }, [searchParams, setSearchParams])
 
   if (loading) {
     return (
@@ -83,7 +91,7 @@ export default function BusinessPage() {
       </header>
 
       <div className="flex flex-col gap-3">
-        <CheckinDrawer businessId={business.id} businessName={business.name} />
+        <CheckinDrawer businessId={business.id} businessName={business.name} openFromQr={fromQr} />
         {business.whatsapp && (
           <Button asChild variant="outline" size="lg">
             <a href={whatsappUrl(business.whatsapp)} target="_blank" rel="noreferrer">

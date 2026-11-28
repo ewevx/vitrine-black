@@ -4,6 +4,7 @@ import DevStatusPage from './pages/DevStatusPage'
 import PlaceholderPage from './pages/PlaceholderPage'
 import BusinessPage from './pages/consumer/BusinessPage'
 import MapPage from './pages/consumer/MapPage'
+import MyChallengePage from './pages/consumer/MyChallengePage'
 import UiShowcasePage from './pages/dev/UiShowcasePage'
 
 /**
@@ -18,7 +19,7 @@ export default function App() {
           {/* Consumer */}
           <Route path="/" element={<MapPage />} />
           <Route path="/negocio/:id" element={<BusinessPage />} />
-          <Route path="/meu-desafio" element={<PlaceholderPage screen="Tela 3 · Meu desafio" phase={3} />} />
+          <Route path="/meu-desafio" element={<MyChallengePage />} />
 
           {/* Business owner */}
           <Route path="/empreendedor/criar" element={<PlaceholderPage screen="Tela 4 · Criar vitrine por voz" phase={5} />} />

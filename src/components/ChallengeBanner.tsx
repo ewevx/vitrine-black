@@ -1,6 +1,6 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { Progress } from '@/components/ui/progress'
+import ChallengeProgress from '@/components/ChallengeProgress'
 import { useChallenge } from '@/hooks/useChallenge'
 import { formatBRL } from '@/lib/format'
 
@@ -22,9 +22,7 @@ export default function ChallengeBanner() {
       <h2 id="challenge-title" className="poster mt-1 text-4xl">
         {required} barracas = {prize}
       </h2>
-      <div className="mt-3">
-        <Progress value={(done / required) * 100} aria-label={`${done} de ${required} barracas`} />
-      </div>
+      <ChallengeProgress done={done} required={required} className="mt-3" />
       <div className="mt-2 flex items-center justify-between gap-3">
         <p className="label-caps text-base">
           {missing > 0 ? `${done} de ${required} · falta ${missing}` : 'Desafio completo!'}
