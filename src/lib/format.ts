@@ -31,3 +31,11 @@ export function currentMonthStart(): string {
   const month = parts.find((p) => p.type === 'month')?.value
   return `${year}-${month}-01`
 }
+
+/** Returns the first day of the month after `monthStart` (YYYY-MM-01). */
+export function nextMonthStart(monthStart: string): string {
+  const [year, month] = monthStart.split('-').map(Number)
+  const nextYear = month === 12 ? year + 1 : year
+  const nextMonth = month === 12 ? 1 : month + 1
+  return `${nextYear}-${String(nextMonth).padStart(2, '0')}-01`
+}
