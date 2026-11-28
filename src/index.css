@@ -1,0 +1,38 @@
+@import "tailwindcss";
+
+/* Design tokens for Circula (see CLAUDE.md, section 7).
+   Warm, high-contrast palette for outdoor use at Feira da Aurora. */
+@theme {
+  --color-terra: #b5432a;
+  --color-terra-dark: #8f3220;
+  --color-gold: #e9b13b;
+  --color-forest: #1f5a3d;
+  --color-ink: #1d1410;
+  --color-sand: #f8f3ef;
+
+  --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Base: 16px minimum text, readable line-height, visible focus ring. */
+html {
+  font-size: 16px;
+}
+
+body {
+  @apply bg-white text-ink antialiased;
+  line-height: 1.55;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
