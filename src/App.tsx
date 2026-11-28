@@ -2,6 +2,8 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import AppLayout from './components/AppLayout'
 import DevStatusPage from './pages/DevStatusPage'
 import PlaceholderPage from './pages/PlaceholderPage'
+import BusinessPage from './pages/consumer/BusinessPage'
+import MapPage from './pages/consumer/MapPage'
 import UiShowcasePage from './pages/dev/UiShowcasePage'
 
 /**
@@ -13,18 +15,17 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route element={<AppLayout />}>
-          {/* Temporary health check; Phase 2 replaces "/" with MapPage. */}
-          <Route path="/" element={<DevStatusPage />} />
-
           {/* Consumer */}
-          <Route path="/negocio/:id" element={<PlaceholderPage screen="Tela 2 · Página da barraca" phase={2} />} />
+          <Route path="/" element={<MapPage />} />
+          <Route path="/negocio/:id" element={<BusinessPage />} />
           <Route path="/meu-desafio" element={<PlaceholderPage screen="Tela 3 · Meu desafio" phase={3} />} />
 
           {/* Business owner */}
           <Route path="/empreendedor/criar" element={<PlaceholderPage screen="Tela 4 · Criar vitrine por voz" phase={5} />} />
           <Route path="/empreendedor/painel" element={<PlaceholderPage screen="Tela 5 · Painel do expositor" phase={6} />} />
 
-          {/* Dev only: component preview */}
+          {/* Dev only: Supabase health check and component preview */}
+          <Route path="/dev/status" element={<DevStatusPage />} />
           <Route path="/dev/ui" element={<UiShowcasePage />} />
 
           <Route path="*" element={<PlaceholderPage screen="Página não encontrada" />} />
